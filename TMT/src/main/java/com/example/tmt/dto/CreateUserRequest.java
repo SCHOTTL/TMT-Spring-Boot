@@ -1,6 +1,7 @@
 package com.example.tmt.dto;
 
-import javax.management.relation.Role;
+
+import com.example.tmt.model.Role;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
