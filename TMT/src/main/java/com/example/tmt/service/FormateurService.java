@@ -6,8 +6,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.example.tmt.dto.ClientRequest;
-import com.example.tmt.dto.ClientResponse;
 import com.example.tmt.dto.FormateurRequest;
 import com.example.tmt.dto.FormateurResponse;
 import com.example.tmt.model.Formateur;
@@ -30,7 +28,7 @@ public class FormateurService {
 	
 	private Formateur findFormateurOrThrow(Long id) {
 		return formateurrepository.findById(id)
-			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Client introuvable"));
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Formateur introuvable"));
 	}
 	
 	@Transactional

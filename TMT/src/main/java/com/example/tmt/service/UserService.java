@@ -15,7 +15,7 @@ public class UserService {
 	private final UserRepository userRepository;
 	private final PasswordEncoder passwordEncoder;
 
-	public User create(CreateUserRequest request) {
+	public User register(CreateUserRequest request) {
 		if (userRepository.existsByEmail(request.email())) {
 			throw new IllegalArgumentException("Cet email existe déjà");
 		}
@@ -25,4 +25,5 @@ public class UserService {
 		user.setRole(request.role());
 		return userRepository.save(user);
 	}
+	
 }
