@@ -5,6 +5,8 @@ import java.util.Optional;
 import com.example.tmt.model.Client;
 
 public interface ClientRepository extends JpaRepository <Client,Long> {
-	Optional<Client> findByEmail(String email);
+	boolean existsByName(String name);
 	boolean existsByEmail(String email);
+	boolean existsByNameAndIdNot(String name, Long id);
+	boolean existsByEmailAndIdNot(String email, Long id);
 }

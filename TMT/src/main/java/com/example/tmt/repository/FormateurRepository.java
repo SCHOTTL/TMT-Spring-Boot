@@ -7,6 +7,9 @@ import com.example.tmt.model.Formateur;
 import com.example.tmt.model.User;
 
 public interface FormateurRepository extends JpaRepository<Formateur, Long> {
-	Optional<User> findByEmail(String email);
 	boolean existsByEmail(String email);
+	boolean existsByEmailAndIdNot(String email, Long id);
+	boolean existsBySirenSiret(String sirenSiret);
+	boolean existsBySirenSiretAndIdNot(String sirenSiret, Long id);
+
 }
