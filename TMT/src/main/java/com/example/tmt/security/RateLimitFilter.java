@@ -67,7 +67,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
 		boolean isLogin = "/api/login".equals(request.getRequestURI());
 		Limit limit = isLogin ? LOGIN_LIMIT : API_LIMIT;
-		String key = (isLogin ? "login:" : "api:") + request.getRemoteAddr();
+		String key = (isLogin ? "login:" : "api:") + extractClientIp(request);
 		long now = System.currentTimeMillis();
 
 		// Nouvelle fenêtre si c'est la première requête ou si l'ancienne a expiré
@@ -92,5 +92,18 @@ public class RateLimitFilter extends OncePerRequestFilter {
 		}
 
 		chain.doFilter(request, response);
+	}
+
+	/**
+	 * A07 - Authentication Failures : extrait l'IP réelle du client en tenant compte des proxys.
+	 * X-Forwarded-For: client, proxy1, proxy2 — le premier élément est l'IP du client original.
+	 * Pré-requis : l'application doit être derrière un reverse proxy de confiance.
+	 */
+	private String extractClientIp(HttpServletRequest request) {
+		String forwarded = request.getHeader("X-Forwarded-For");
+		if (forwarded != null && !forwarded.isBlank()) {
+			return forwarded.split(",")[0].trim();
+		}
+		return request.getRemoteAddr();
 	}
 }

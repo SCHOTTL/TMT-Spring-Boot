@@ -28,6 +28,9 @@
 	</scm>
 	<properties>
 		<java.version>17</java.version>
+		<!-- A03 - Supply Chain: versions des plugins de sécurité -->
+		<dependency-check-maven.version>10.0.4</dependency-check-maven.version>
+		<cyclonedx-maven-plugin.version>2.9.1</cyclonedx-maven-plugin.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -178,7 +181,52 @@
 					</execution>
 				</executions>
 			</plugin>
+			<!-- A03 - Supply Chain: génération du SBOM à chaque build (cible : target/bom.xml + target/bom.json) -->
+			<plugin>
+				<groupId>org.cyclonedx</groupId>
+				<artifactId>cyclonedx-maven-plugin</artifactId>
+				<version>${cyclonedx-maven-plugin.version}</version>
+				<executions>
+					<execution>
+						<phase>package</phase>
+						<goals>
+							<goal>makeAggregateBom</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
 		</plugins>
 	</build>
+
+	<!-- A03 - Supply Chain: analyse CVE des dépendances (activé via : mvn verify -Psecurity) -->
+	<!-- Pré-requis : clé NVD API gratuite sur https://nvd.nist.gov/developers/request-an-api-key -->
+	<!-- La variable NVD_API_KEY accélère le téléchargement ; sans elle le check fonctionne mais est ralenti -->
+	<profiles>
+		<profile>
+			<id>security</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.owasp</groupId>
+						<artifactId>dependency-check-maven</artifactId>
+						<version>${dependency-check-maven.version}</version>
+						<configuration>
+							<!-- Echec du build si une CVE atteint le score CVSS "High" (>= 7) -->
+							<failBuildOnCVSS>7</failBuildOnCVSS>
+							<nvdApiKey>${env.NVD_API_KEY}</nvdApiKey>
+							<suppressionFile>dependency-check-suppressions.xml</suppressionFile>
+						</configuration>
+						<executions>
+							<execution>
+								<goals>
+									<goal>check</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 
 </project>

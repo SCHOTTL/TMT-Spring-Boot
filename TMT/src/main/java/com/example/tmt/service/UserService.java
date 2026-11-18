@@ -16,7 +16,9 @@ import com.example.tmt.model.User;
 import com.example.tmt.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -45,17 +47,16 @@ public class UserService {
 
 	@Transactional
 	public UserResponse createUser(CreateUserRequest request) {
-		if (request.role() == Role.SUPER_ADMIN) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Impossible de créer un super administrateur");
-		}
 		if (userRepository.existsByEmail(request.email())) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "Un utilisateur avec cet email existe déjà");
 		}
 		User user = new User();
 		user.setEmail(request.email());
 		user.setPassword(passwordEncoder.encode(request.password()));
-		user.setRole(request.role());
-		return UserResponse.from(userRepository.save(user));
+		user.setRole(Role.USER);
+		UserResponse response = UserResponse.from(userRepository.save(user));
+		log.info("AUDIT - Compte créé : email={}", request.email());
+		return response;
 	}
 
 	/** Promouvoir (USER -> ADMIN) ou rétrograder (ADMIN -> USER). */
@@ -68,10 +69,26 @@ public class UserService {
 		if (request.role() == Role.SUPER_ADMIN) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Impossible de promouvoir un utilisateur super administrateur");
 		}
+		Role previousRole = user.getRole();
 		user.setRole(request.role());
-		return UserResponse.from(userRepository.save(user));
+		UserResponse response = UserResponse.from(userRepository.save(user));
+		log.info("AUDIT - Rôle modifié : userId={}, {} -> {}", id, previousRole, request.role());
+		return response;
 	}
 
+	@Transactional
+	public void deleteUser(Long id, String currentUserEmail) {
+		User user = findUserOrThrow(id);
+		if (user.getRole() == Role.SUPER_ADMIN) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Un super administrateur ne peut pas être supprimé");
+		}
+		if (user.getEmail().equals(currentUserEmail)) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Vous ne pouvez pas supprimer votre propre compte");
+		}
+		log.info("AUDIT - Compte supprimé : userId={}, email={}, par={}", id, user.getEmail(), currentUserEmail);
+		userRepository.delete(user);
+	}
+	
 	private User findUserOrThrow(Long id) {
 		return userRepository.findById(id)
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur introuvable"));

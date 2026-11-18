@@ -1,11 +1,10 @@
 package com.example.tmt.dto;
 
 
-import com.example.tmt.model.Role;
-
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record CreateUserRequest(
@@ -16,8 +15,8 @@ public record CreateUserRequest(
 
 		@NotBlank(message = "Le mot de passe est obligatoire")
 		@Size(min = 8, max = 72, message = "Le mot de passe doit contenir entre 8 et 72 caractères")
-		String password,
+		@Pattern(regexp = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*[^a-zA-Z0-9\\s]).+$",message = "Le mot de passe doit contenir au moins une majuscule, une minuscule, un chiffre et un caractère spécial")
+		String password
 
-		@NotNull(message = "Le rôle est obligatoire")
-		Role role
+		
 	) {}
