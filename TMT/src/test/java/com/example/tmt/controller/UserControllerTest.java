@@ -12,6 +12,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -19,11 +20,13 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.example.tmt.config.SecurityConfig;
 import com.example.tmt.dto.UserResponse;
 import com.example.tmt.model.Role;
 import com.example.tmt.service.UserService;
 
 @WebMvcTest(UserController.class)
+@Import(SecurityConfig.class)
 @TestPropertySource(properties = {
 	"app.jwt.secret=c2VjcmV0a2V5Zm9yZGV2ZWxvcG1lbnRvbmx5ZG9ub3R1c2VpbnByb2R1Y3Rpb24=",
 	"app.cors.allowed-origins=http://localhost:3000",

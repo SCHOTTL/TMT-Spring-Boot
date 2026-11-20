@@ -14,6 +14,7 @@ import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -22,6 +23,7 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.tmt.config.SecurityConfig;
 import com.example.tmt.dto.LoginRequest;
 import com.example.tmt.dto.LoginResponse;
 import com.example.tmt.dto.UserResponse;
@@ -30,6 +32,7 @@ import com.example.tmt.service.AuthService;
 import com.example.tmt.service.UserService;
 
 @WebMvcTest(AuthController.class)
+@Import(SecurityConfig.class)
 @TestPropertySource(properties = {
 	"app.jwt.secret=c2VjcmV0a2V5Zm9yZGV2ZWxvcG1lbnRvbmx5ZG9ub3R1c2VpbnByb2R1Y3Rpb24=",
 	"app.cors.allowed-origins=http://localhost:3000",
