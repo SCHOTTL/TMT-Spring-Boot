@@ -23,12 +23,28 @@
     <suppress>
         <notes>DOMPurify embarqué dans swagger-ui (springdoc-openapi 3.2.0) — aucune version corrigée disponible. Swagger UI désactivé en production. À réévaluer lors du prochain upgrade de springdoc-openapi.</notes>
         <packageUrl regex="true">^pkg:javascript/DOMPurify@.*$</packageUrl>
+        <cve>CVE-2026-116802</cve>
+    </suppress>
+    <suppress>
+        <notes>DOMPurify embarqué dans swagger-ui (springdoc-openapi 3.2.0) — aucune version corrigée disponible. Swagger UI désactivé en production. À réévaluer lors du prochain upgrade de springdoc-openapi.</notes>
+        <packageUrl regex="true">^pkg:javascript/DOMPurify@.*$</packageUrl>
         <cve>CVE-2026-116803</cve>
     </suppress>
     <suppress>
         <notes>DOMPurify embarqué dans swagger-ui (springdoc-openapi 3.2.0) — aucune version corrigée disponible. Swagger UI désactivé en production. À réévaluer lors du prochain upgrade de springdoc-openapi.</notes>
         <packageUrl regex="true">^pkg:javascript/DOMPurify@.*$</packageUrl>
         <cve>CVE-2026-116804</cve>
+    </suppress>
+
+    <!--
+        CVE-2025-15104 : hibernate-validator 9.1.5.Final
+        Dépendance TRANSITIVE gérée par le BOM Spring Boot 4.1.2 — aucune action directe possible.
+        À réévaluer lors du prochain bump Spring Boot.
+    -->
+    <suppress>
+        <notes>Dépendance transitive Spring Boot — aucune version corrigée disponible dans le BOM courant (Spring Boot 4.1.2). À réévaluer lors du prochain upgrade Spring Boot.</notes>
+        <packageUrl regex="true">^pkg:maven/org\.hibernate\.validator/hibernate\-validator@.*$</packageUrl>
+        <cve>CVE-2025-15104</cve>
     </suppress>
 
 </suppressions>

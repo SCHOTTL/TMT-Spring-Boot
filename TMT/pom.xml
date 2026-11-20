@@ -264,6 +264,8 @@
 							<failBuildOnCVSS>7</failBuildOnCVSS>
 							<nvdApiKey>${env.NVD_API_KEY}</nvdApiKey>
 							<suppressionFile>dependency-check-suppressions.xml</suppressionFile>
+						<!-- OSS Index désactivé : pas de credentials en CI, provoque un 401 fatal -->
+						<ossindexAnalyzerEnabled>false</ossindexAnalyzerEnabled>
 						</configuration>
 						<executions>
 							<execution>

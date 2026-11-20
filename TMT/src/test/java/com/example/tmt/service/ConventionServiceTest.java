@@ -19,13 +19,19 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.tmt.dto.ConventionRequest;
 import com.example.tmt.dto.ConventionResponse;
+import com.example.tmt.model.Client;
 import com.example.tmt.model.Convention;
+import com.example.tmt.model.Formation;
+import com.example.tmt.repository.ClientRepository;
 import com.example.tmt.repository.ConventionRepository;
+import com.example.tmt.repository.FormationRepository;
 
 @ExtendWith(MockitoExtension.class)
 class ConventionServiceTest {
 
 	@Mock private ConventionRepository conventionRepository;
+	@Mock private ClientRepository clientRepository;
+	@Mock private FormationRepository formationRepository;
 
 	@InjectMocks
 	private ConventionService conventionService;
@@ -66,6 +72,8 @@ class ConventionServiceTest {
 
 	@Test
 	void createConvention_savesAndReturnsResponse() {
+		when(clientRepository.findById(1L)).thenReturn(Optional.of(new Client()));
+		when(formationRepository.findById(1L)).thenReturn(Optional.of(new Formation()));
 		when(conventionRepository.save(any(Convention.class))).thenAnswer(inv -> {
 			Convention c = inv.getArgument(0);
 			c.setId(1L);
@@ -85,6 +93,8 @@ class ConventionServiceTest {
 	void updateConvention_updatesAndReturnsResponse() {
 		Convention existing = buildConvention(1L);
 		when(conventionRepository.findById(1L)).thenReturn(Optional.of(existing));
+		when(clientRepository.findById(1L)).thenReturn(Optional.of(new Client()));
+		when(formationRepository.findById(1L)).thenReturn(Optional.of(new Formation()));
 		when(conventionRepository.save(any(Convention.class))).thenReturn(existing);
 
 		ConventionResponse response = conventionService.updateConvention(buildRequest(), 1L);
