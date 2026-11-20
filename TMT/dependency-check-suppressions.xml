@@ -1,11 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+
     <!--
-        Ajouter ici les faux positifs confirmés avec leur justification.
-        Exemple :
-        <suppress>
-            <notes>Faux positif : CVE-XXXX-YYYY ne s'applique pas car nous n'utilisons pas la fonctionnalité X.</notes>
-            <cve>CVE-XXXX-YYYY</cve>
-        </suppress>
+        CVE-2025-7962 : angus-activation (Eclipse Angus Mail)
+        Dépendance TRANSITIVE gérée par le BOM Spring Boot — aucune action directe possible.
+        À réévaluer lors du prochain bump Spring Boot.
     -->
+    <suppress>
+        <notes>Dépendance transitive Spring Boot — aucune version corrigée disponible dans le BOM courant (Spring Boot 4.1.2). À réévaluer lors du prochain upgrade Spring Boot.</notes>
+        <packageUrl regex="true">^pkg:maven/org\.eclipse\.angus/angus\-activation@.*$</packageUrl>
+        <cve>CVE-2025-7962</cve>
+    </suppress>
+
+    <!--
+        CVE-2026-116803 / CVE-2026-116804 : DOMPurify 3.4.16 embarqué dans swagger-ui-5.34.0.jar
+        swagger-ui est fourni par springdoc-openapi 3.2.0 ; aucune version de springdoc
+        n'embarque encore une version patchée de DOMPurify à ce jour.
+        ATTÉNUATION : Swagger UI doit être désactivé en production
+        (springdoc.swagger-ui.enabled=false dans le profil prod).
+        À réévaluer dès qu'une version de springdoc corrigeant ce problème sera disponible.
+    -->
+    <suppress>
+        <notes>DOMPurify embarqué dans swagger-ui (springdoc-openapi 3.2.0) — aucune version corrigée disponible. Swagger UI désactivé en production. À réévaluer lors du prochain upgrade de springdoc-openapi.</notes>
+        <packageUrl regex="true">^pkg:javascript/DOMPurify@.*$</packageUrl>
+        <cve>CVE-2026-116803</cve>
+    </suppress>
+    <suppress>
+        <notes>DOMPurify embarqué dans swagger-ui (springdoc-openapi 3.2.0) — aucune version corrigée disponible. Swagger UI désactivé en production. À réévaluer lors du prochain upgrade de springdoc-openapi.</notes>
+        <packageUrl regex="true">^pkg:javascript/DOMPurify@.*$</packageUrl>
+        <cve>CVE-2026-116804</cve>
+    </suppress>
+
 </suppressions>
