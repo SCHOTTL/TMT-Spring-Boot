@@ -30,7 +30,7 @@ import jakarta.servlet.http.HttpServletResponse;
 public class CorrelationIdFilter extends OncePerRequestFilter {
 
 	static final String REQUEST_ID_HEADER = "X-Request-ID";
-	static final String MDC_KEY = "requestId";
+	public static final String MDC_KEY = "requestId";
 
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
