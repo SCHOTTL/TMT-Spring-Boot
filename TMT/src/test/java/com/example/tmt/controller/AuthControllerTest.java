@@ -2,6 +2,7 @@ package com.example.tmt.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -52,6 +53,7 @@ class AuthControllerTest {
 			.thenReturn(new LoginResponse("my.jwt.token", "Bearer", Instant.now().plusSeconds(3600)));
 
 		mockMvc.perform(post("/api/login")
+				.with(csrf())
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("{\"email\":\"user@test.com\",\"password\":\"Password1!\"}"))
 			.andExpect(status().isOk())
@@ -65,6 +67,7 @@ class AuthControllerTest {
 			.thenThrow(new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email ou mot de passe incorrect"));
 
 		mockMvc.perform(post("/api/login")
+				.with(csrf())
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("{\"email\":\"user@test.com\",\"password\":\"wrong\"}"))
 			.andExpect(status().isUnauthorized());
@@ -73,6 +76,7 @@ class AuthControllerTest {
 	@Test
 	void login_returns400_whenEmailIsBlank() throws Exception {
 		mockMvc.perform(post("/api/login")
+				.with(csrf())
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("{\"email\":\"\",\"password\":\"Password1!\"}"))
 			.andExpect(status().isBadRequest());
@@ -81,6 +85,7 @@ class AuthControllerTest {
 	@Test
 	void login_returns400_whenBodyIsMissing() throws Exception {
 		mockMvc.perform(post("/api/login")
+				.with(csrf())
 				.contentType(MediaType.APPLICATION_JSON))
 			.andExpect(status().isBadRequest());
 	}
@@ -91,6 +96,7 @@ class AuthControllerTest {
 			.thenThrow(new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Trop de tentatives"));
 
 		mockMvc.perform(post("/api/login")
+				.with(csrf())
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("{\"email\":\"user@test.com\",\"password\":\"Password1!\"}"))
 			.andExpect(status().isTooManyRequests());

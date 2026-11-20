@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -31,27 +32,32 @@ public class UserController {
 	private final UserService userService;
 
 	@GetMapping
+	@PreAuthorize("hasRole('SUPER_ADMIN')")
 	public ResponseEntity<List<UserResponse>> getUsers() {
 		return ResponseEntity.ok(userService.getUsers());
 	}
 
 	@GetMapping("/{id}")
+	@PreAuthorize("hasRole('SUPER_ADMIN')")
 	public ResponseEntity<UserResponse> getUser(@PathVariable Long id) {
 		return ResponseEntity.ok(userService.getUser(id));
 	}
 
 	@PostMapping
+	@PreAuthorize("hasRole('SUPER_ADMIN')")
 	public ResponseEntity<UserResponse> createUser(@Valid @RequestBody CreateUserRequest request) {
 		return ResponseEntity.status(HttpStatus.CREATED).body(userService.createUser(request));
 	}
 
 	/** Promouvoir / rétrograder : PUT /api/users/{id}/role  { "role": "ADMIN" } */
 	@PutMapping("/{id}/role")
+	@PreAuthorize("hasRole('SUPER_ADMIN')")
 	public ResponseEntity<UserResponse> updateRole(@PathVariable Long id, @Valid @RequestBody UpdateRoleRequest request) {
 		return ResponseEntity.ok(userService.updateRole(id, request));
 	}
 	
 	@DeleteMapping("/{id}")
+	@PreAuthorize("hasRole('SUPER_ADMIN')")
 	public ResponseEntity<Void> deleteUser(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
 		userService.deleteUser(id, jwt.getSubject());
 		return ResponseEntity.noContent().build();
