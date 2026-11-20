@@ -20,7 +20,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.tmt.dto.ParticipantRequest;
 import com.example.tmt.dto.ParticipantResponse;
+import com.example.tmt.model.Client;
 import com.example.tmt.model.Convention;
+import com.example.tmt.model.Formation;
 import com.example.tmt.model.Participant;
 import com.example.tmt.repository.ConventionRepository;
 import com.example.tmt.repository.ParticipantRepository;
@@ -197,8 +199,18 @@ class ParticipantServiceTest {
 	}
 
 	private Convention buildConvention(Long id) {
+		Client client = new Client();
+		client.setId(1L);
+		client.setName("ACME");
+
+		Formation formation = new Formation();
+		formation.setId(1L);
+		formation.setName("Java Basics");
+
 		Convention c = new Convention();
 		c.setId(id);
+		c.setClient(client);
+		c.setFormation(formation);
 		c.setRythm("Weekly");
 		c.setNbParticipants(10);
 		c.setNbSeances(5);
