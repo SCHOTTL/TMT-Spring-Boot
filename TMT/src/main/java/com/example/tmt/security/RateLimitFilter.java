@@ -17,12 +17,14 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Limite le nombre de requêtes par adresse IP (équivalent de RatelimiterListener en Symfony).
  * - /api/login : 5 requêtes / 15 minutes (anti brute-force)
  * - reste de /api : 100 requêtes / minute
  */
+@Slf4j
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 10) // s'exécute avant Spring Security
 public class RateLimitFilter extends OncePerRequestFilter {
@@ -78,6 +80,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
 		if (window.count.incrementAndGet() > limit.maxRequests()) {
 			long retryAfterSeconds = (window.start + window.durationMs - now) / 1000 + 1;
+			// A09 - Security Logging : chaque dépassement est tracé avec l'IP et l'endpoint
+			log.warn("AUDIT - Rate limit dépassé : ip={}, uri={}, retryAfter={}s",
+				extractClientIp(request), request.getRequestURI(), retryAfterSeconds);
 			response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
 			response.setHeader("Retry-After", String.valueOf(retryAfterSeconds));
 			response.setContentType("application/json");

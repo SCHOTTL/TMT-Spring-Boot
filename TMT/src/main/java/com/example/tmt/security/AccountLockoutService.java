@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.LongSupplier;
 
 import org.springframework.stereotype.Component;
 
@@ -41,12 +42,22 @@ public class AccountLockoutService {
 	}
 
 	private final Map<String, AccountAttempts> attempts = new ConcurrentHashMap<>();
+	private final LongSupplier clock;
+
+	public AccountLockoutService() {
+		this(System::currentTimeMillis);
+	}
+
+	/** Constructeur package-private pour les tests (injection d'une horloge contrôlable). */
+	AccountLockoutService(LongSupplier clock) {
+		this.clock = clock;
+	}
 
 	/** Retourne {@code true} si le compte est verrouillé. */
 	public boolean isLocked(String email) {
 		AccountAttempts record = attempts.get(normalise(email));
 		if (record == null) return false;
-		long now = System.currentTimeMillis();
+		long now = clock.getAsLong();
 		if (record.isExpired(now)) {
 			attempts.remove(normalise(email));
 			return false;
@@ -56,7 +67,7 @@ public class AccountLockoutService {
 
 	/** Enregistre un échec d'authentification pour ce compte. */
 	public void recordFailure(String email) {
-		long now = System.currentTimeMillis();
+		long now = clock.getAsLong();
 		attempts.compute(normalise(email), (k, existing) -> {
 			if (existing == null || existing.isExpired(now)) {
 				AccountAttempts fresh = new AccountAttempts(now);
@@ -68,7 +79,7 @@ public class AccountLockoutService {
 			return existing;
 		});
 		if (attempts.size() > 10_000) {
-			long now2 = System.currentTimeMillis();
+			long now2 = clock.getAsLong();
 			attempts.values().removeIf(a -> a.isExpired(now2));
 		}
 	}

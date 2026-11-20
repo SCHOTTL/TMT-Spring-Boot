@@ -2,6 +2,7 @@ package com.example.tmt.fixture;
 
 import java.time.LocalDate;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -44,6 +45,17 @@ public class DataInitializer implements CommandLineRunner {
 	private final SeanceRepository seanceRepository;
 	private final ParticipantRepository participantRepository;
 	private final PasswordEncoder passwordEncoder;
+
+	// A08 - Data Integrity : mots de passe externalisés dans application-dev.properties
+	// Surchargeable via FIXTURE_*_PASSWORD pour éviter les credentials hardcodés en source
+	@Value("${fixture.user.password}")
+	private String userPassword;
+
+	@Value("${fixture.admin.password}")
+	private String adminPassword;
+
+	@Value("${fixture.superadmin.password}")
+	private String superAdminPassword;
  
 	@Transactional
 	@Override
@@ -52,7 +64,15 @@ public class DataInitializer implements CommandLineRunner {
 			log.info("Données déjà présentes, initialisation ignorée");
 			return;
 		}
- 
+
+		// A08 - Data Integrity : avertissement visible dans les logs au démarrage
+		log.warn("================================================================");
+		log.warn("PROFIL DEV — Création d'un jeu de données de développement.");
+		log.warn("NE PAS UTILISER EN PRODUCTION.");
+		log.warn("Credentials : user@tmt.fr / admin@tmt.fr / superadmin@tmt.fr");
+		log.warn("Remplacer les mots de passe via FIXTURE_*_PASSWORD en production.");
+		log.warn("================================================================");
+
 		createUsers();
  
 		Formateur formateur = createFormateur();
@@ -66,9 +86,9 @@ public class DataInitializer implements CommandLineRunner {
 	}
  
 	private void createUsers() {
-		userRepository.save(buildUser("user@tmt.fr", "UserPassword1234!", Role.USER));
-		userRepository.save(buildUser("admin@tmt.fr", "AdminPassword1234!", Role.ADMIN));
-		userRepository.save(buildUser("superadmin@tmt.fr", "SuperAdminPassword1234!", Role.SUPER_ADMIN));
+		userRepository.save(buildUser("user@tmt.fr", userPassword, Role.USER));
+		userRepository.save(buildUser("admin@tmt.fr", adminPassword, Role.ADMIN));
+		userRepository.save(buildUser("superadmin@tmt.fr", superAdminPassword, Role.SUPER_ADMIN));
 	}
  
 	private User buildUser(String email, String rawPassword, Role role) {

@@ -1,0 +1,32 @@
+on:
+  workflow_call:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: TMT
+    env:
+      SPRING_PROFILES_ACTIVE: test
+      DATABASE_PASSWORD: ci_test_password
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+          cache: maven
+
+      - name: Test & verify coverage
+        run: mvn verify --batch-mode
+
+      - name: Upload Jacoco report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: TMT/target/site/jacoco/
+          retention-days: 7

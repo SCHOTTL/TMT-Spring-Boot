@@ -1,0 +1,26 @@
+on:
+  push:
+    branches-ignore:
+      - main
+
+permissions:
+  security-events: write
+  actions: read
+  contents: read
+
+jobs:
+  lint:
+    uses: ./.github/workflows/lint.yml
+  test:
+    needs: lint
+    uses: ./.github/workflows/test.yml
+  build:
+    needs: test
+    uses: ./.github/workflows/build.yml
+  sast:
+    needs: lint
+    uses: ./.github/workflows/sast.yml
+    secrets: inherit
+  secret-scan:
+    uses: ./.github/workflows/secret-scan.yml
+    secrets: inherit
