@@ -10,7 +10,9 @@ import org.springframework.web.server.ResponseStatusException;
 import com.example.tmt.dto.ConventionRequest;
 import com.example.tmt.dto.ConventionResponse;
 import com.example.tmt.model.Convention;
+import com.example.tmt.repository.ClientRepository;
 import com.example.tmt.repository.ConventionRepository;
+import com.example.tmt.repository.FormationRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -18,6 +20,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ConventionService {
 	private final ConventionRepository conventionrepository;
+	private final ClientRepository clientrepository;
+	private final FormationRepository formationrepository;
+
 	
 	@Transactional(readOnly=true)
 	public List<ConventionResponse> getConventions(){
@@ -33,6 +38,10 @@ public class ConventionService {
 	public ConventionResponse createConvention(ConventionRequest request) {
 		Convention created = new Convention();
 		request.applyTo(created);
+		created.setClient(clientrepository.findById(request.clientId())
+			    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Client introuvable")));
+			created.setFormation(formationrepository.findById(request.formationId())
+			    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Formation introuvable")));
 		return ConventionResponse.from(conventionrepository.save(created));
 	}
 	
@@ -40,6 +49,10 @@ public class ConventionService {
 	public ConventionResponse updateConvention(ConventionRequest request, Long id) {
 		Convention convention=findConventionOrThrow(id);
 		request.applyTo(convention);
+		convention.setClient(clientrepository.findById(request.clientId())
+			    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Client introuvable")));
+			convention.setFormation(formationrepository.findById(request.formationId())
+			    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Formation introuvable")));
 		return ConventionResponse.from(conventionrepository.save(convention));
 	}
 	
