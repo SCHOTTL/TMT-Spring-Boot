@@ -14,11 +14,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.tmt.dto.FormateurRequest;
 import com.example.tmt.dto.FormateurResponse;
+import com.example.tmt.dto.PageResponse;
 import com.example.tmt.model.Formateur;
 import com.example.tmt.repository.FormateurRepository;
 
@@ -34,11 +38,12 @@ class FormateurServiceTest {
 
 	@Test
 	void getFormateurs_returnsAll() {
-		when(formateurRepository.findAll()).thenReturn(List.of(buildFormateur(1L, "a@test.com"), buildFormateur(2L, "b@test.com")));
+		when(formateurRepository.findAll(any(Pageable.class)))
+			.thenReturn(new PageImpl<>(List.of(buildFormateur(1L, "a@test.com"), buildFormateur(2L, "b@test.com"))));
 
-		List<FormateurResponse> result = formateurService.getFormateurs();
+		PageResponse<FormateurResponse> result = formateurService.getFormateurs(PageRequest.of(0, 10));
 
-		assertThat(result).hasSize(2);
+		assertThat(result.content()).hasSize(2);
 	}
 
 	// ---- getFormateur ----

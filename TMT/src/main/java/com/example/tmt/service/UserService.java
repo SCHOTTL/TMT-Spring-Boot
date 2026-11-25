@@ -1,7 +1,6 @@
 package com.example.tmt.service;
 
-import java.util.List;
-
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -9,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.tmt.dto.CreateUserRequest;
+import com.example.tmt.dto.PageResponse;
 import com.example.tmt.dto.UpdateRoleRequest;
 import com.example.tmt.dto.UserResponse;
 import com.example.tmt.model.Role;
@@ -26,10 +26,8 @@ public class UserService {
 	private final PasswordEncoder passwordEncoder;
 
 	@Transactional(readOnly = true)
-	public List<UserResponse> getUsers() {
-		return userRepository.findAll().stream()
-			.map(UserResponse::from)
-			.toList();
+	public PageResponse<UserResponse> getUsers(Pageable pageable) {
+		return PageResponse.from(userRepository.findAll(pageable).map(UserResponse::from));
 	}
 
 	@Transactional(readOnly = true)

@@ -1,17 +1,15 @@
 package com.example.tmt.service;
 
-import java.util.List;
-
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.example.tmt.dto.ParticipantResponse;
+import com.example.tmt.dto.PageResponse;
 import com.example.tmt.dto.SeanceRequest;
 import com.example.tmt.dto.SeanceResponse;
 import com.example.tmt.model.Convention;
-import com.example.tmt.model.Participant;
 import com.example.tmt.model.Seance;
 import com.example.tmt.repository.ConventionRepository;
 import com.example.tmt.repository.SeanceRepository;
@@ -26,8 +24,8 @@ public class SeanceService {
 	private final ConventionRepository conventionRepository;
 	
 	@Transactional(readOnly=true)
-	public List<SeanceResponse> getSeances(){
-		return seancerepository.findAll().stream().map(SeanceResponse::from).toList();
+	public PageResponse<SeanceResponse> getSeances(Pageable pageable){
+		return PageResponse.from(seancerepository.findAll(pageable).map(SeanceResponse::from));
 	}
 	
 	@Transactional(readOnly=true)

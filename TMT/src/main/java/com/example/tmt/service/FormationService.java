@@ -1,13 +1,13 @@
 package com.example.tmt.service;
 
-import java.util.List;
-
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.tmt.dto.FormationRequest;
 import com.example.tmt.dto.FormationResponse;
+import com.example.tmt.dto.PageResponse;
 import com.example.tmt.model.Formateur;
 import com.example.tmt.model.Formation;
 import com.example.tmt.repository.FormateurRepository;
@@ -23,8 +23,8 @@ public class FormationService {
 	private final FormateurRepository formateurRepository;
 	
 	@Transactional(readOnly = true)
-	public List<FormationResponse> getFormations(){
-		return formationrepository.findAll().stream().map(FormationResponse::from).toList();
+	public PageResponse<FormationResponse> getFormations(Pageable pageable){
+		return PageResponse.from(formationrepository.findAll(pageable).map(FormationResponse::from));
 	}
 	
 	@Transactional(readOnly = true)

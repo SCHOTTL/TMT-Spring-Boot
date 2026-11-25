@@ -2,6 +2,9 @@ package com.example.tmt.controller;
 
 import java.util.List;
 
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.tmt.dto.ClientRequest;
 import com.example.tmt.dto.ClientResponse;
+import com.example.tmt.dto.PageResponse;
 import com.example.tmt.service.ClientService;
 
 import jakarta.validation.Valid;
@@ -29,8 +33,8 @@ public class ClientController {
 	private final ClientService clientService;
 
 	@GetMapping
-	public ResponseEntity<List<ClientResponse>> getClients() {
-		return ResponseEntity.ok(clientService.getClients());
+	public ResponseEntity<PageResponse<ClientResponse>> getClients(@ParameterObject @PageableDefault(size = 5, sort = "id") Pageable pageable) {
+		return ResponseEntity.ok(clientService.getClients(pageable));
 	}
 	
 	@GetMapping("/{id}")

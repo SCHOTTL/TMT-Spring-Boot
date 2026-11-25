@@ -14,11 +14,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.tmt.dto.FormationRequest;
 import com.example.tmt.dto.FormationResponse;
+import com.example.tmt.dto.PageResponse;
 import com.example.tmt.model.Formateur;
 import com.example.tmt.model.Formation;
 import com.example.tmt.repository.FormateurRepository;
@@ -37,11 +41,12 @@ class FormationServiceTest {
 
 	@Test
 	void getFormations_returnsAll() {
-		when(formationRepository.findAll()).thenReturn(List.of(buildFormation(1L, "Java"), buildFormation(2L, "Spring")));
+		when(formationRepository.findAll(any(Pageable.class)))
+			.thenReturn(new PageImpl<>(List.of(buildFormation(1L, "Java"), buildFormation(2L, "Spring"))));
 
-		List<FormationResponse> result = formationService.getFormations();
+		PageResponse<FormationResponse> result = formationService.getFormations(PageRequest.of(0, 10));
 
-		assertThat(result).hasSize(2);
+		assertThat(result.content()).hasSize(2);
 	}
 
 	// ---- getFormation ----

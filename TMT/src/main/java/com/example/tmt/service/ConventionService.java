@@ -1,7 +1,6 @@
 package com.example.tmt.service;
 
-import java.util.List;
-
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -9,6 +8,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.tmt.dto.ConventionRequest;
 import com.example.tmt.dto.ConventionResponse;
+import com.example.tmt.dto.PageResponse;
 import com.example.tmt.model.Convention;
 import com.example.tmt.repository.ClientRepository;
 import com.example.tmt.repository.ConventionRepository;
@@ -24,9 +24,11 @@ public class ConventionService {
 	private final FormationRepository formationrepository;
 
 	
-	@Transactional(readOnly=true)
-	public List<ConventionResponse> getConventions(){
-		return conventionrepository.findAll().stream().map(ConventionResponse::from).toList();
+	@Transactional(readOnly = true)
+	public PageResponse<ConventionResponse> getConventions(Pageable pageable) {
+		return PageResponse.from(
+			conventionrepository.findAll(pageable).map(ConventionResponse::from)
+		);
 	}
 	
 	@Transactional(readOnly=true)

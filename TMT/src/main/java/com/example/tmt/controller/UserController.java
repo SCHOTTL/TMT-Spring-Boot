@@ -1,7 +1,8 @@
 package com.example.tmt.controller;
 
-import java.util.List;
-
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -17,9 +18,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.tmt.dto.CreateUserRequest;
+import com.example.tmt.dto.PageResponse;
 import com.example.tmt.dto.UpdateRoleRequest;
 import com.example.tmt.dto.UserResponse;
-import com.example.tmt.model.User;
 import com.example.tmt.service.UserService;
 
 import jakarta.validation.Valid;
@@ -33,8 +34,8 @@ public class UserController {
 
 	@GetMapping
 	@PreAuthorize("hasRole('SUPER_ADMIN')")
-	public ResponseEntity<List<UserResponse>> getUsers() {
-		return ResponseEntity.ok(userService.getUsers());
+	public ResponseEntity<PageResponse<UserResponse>> getUsers(@ParameterObject @PageableDefault(size = 5, sort = "id") Pageable pageable) {
+		return ResponseEntity.ok(userService.getUsers(pageable));
 	}
 
 	@GetMapping("/{id}")

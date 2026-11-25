@@ -15,9 +15,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.tmt.dto.PageResponse;
 import com.example.tmt.dto.SeanceRequest;
 import com.example.tmt.dto.SeanceResponse;
 import com.example.tmt.model.Client;
@@ -41,11 +45,12 @@ class SeanceServiceTest {
 	@Test
 	void getSeances_returnsAll() {
 		Convention convention = buildFullConvention(1L);
-		when(seanceRepository.findAll()).thenReturn(List.of(buildSeance(1L, convention), buildSeance(2L, convention)));
+		when(seanceRepository.findAll(any(Pageable.class)))
+			.thenReturn(new PageImpl<>(List.of(buildSeance(1L, convention), buildSeance(2L, convention))));
 
-		List<SeanceResponse> result = seanceService.getSeances();
+		PageResponse<SeanceResponse> result = seanceService.getSeances(PageRequest.of(0, 10));
 
-		assertThat(result).hasSize(2);
+		assertThat(result.content()).hasSize(2);
 	}
 
 	// ---- getSeance ----

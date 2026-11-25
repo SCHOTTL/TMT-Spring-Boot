@@ -1,16 +1,19 @@
 package com.example.tmt.service;
 
 import java.util.List;
+
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.tmt.dto.ClientRequest;
 import com.example.tmt.dto.ClientResponse;
+import com.example.tmt.dto.PageResponse;
 import com.example.tmt.model.Client;
 import com.example.tmt.repository.ClientRepository;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -18,11 +21,12 @@ import lombok.RequiredArgsConstructor;
 public class ClientService {
 	private final ClientRepository clientrepository;
 	
-	public List<ClientResponse> getClients() {
-		return clientrepository.findAll().stream()
-			.map(ClientResponse::from)
-			.toList();
+	@Transactional(readOnly = true)
+	public PageResponse<ClientResponse> getClients(Pageable pageable) {
+		return PageResponse.from(clientrepository.findAll(pageable).map(ClientResponse::from));
 	}
+	
+	@Transactional(readOnly=true)
 	public  ClientResponse getClient(final Long id) {
 		return ClientResponse.from(findClientOrThrow(id));
 	}

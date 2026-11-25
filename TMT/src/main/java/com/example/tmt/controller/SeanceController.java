@@ -1,10 +1,10 @@
 package com.example.tmt.controller;
 
-import java.util.List;
-
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -13,13 +13,9 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
-
+import com.example.tmt.dto.PageResponse;
 import com.example.tmt.dto.SeanceRequest;
 import com.example.tmt.dto.SeanceResponse;
-import com.example.tmt.model.Convention;
-import com.example.tmt.repository.ConventionRepository;
-import com.example.tmt.repository.SeanceRepository;
 import com.example.tmt.service.SeanceService;
 
 import jakarta.validation.Valid;
@@ -32,8 +28,8 @@ public class SeanceController {
 	private final SeanceService seanceservice;
 	
 	@GetMapping
-	public ResponseEntity<List<SeanceResponse>> getSeances(){
-		return ResponseEntity.ok(seanceservice.getSeances());
+	public ResponseEntity<PageResponse<SeanceResponse>> getSeances(@ParameterObject @PageableDefault(size = 5, sort = "id") Pageable pageable){
+		return ResponseEntity.ok(seanceservice.getSeances(pageable));
 	}
 	
 	@GetMapping("/{id}")

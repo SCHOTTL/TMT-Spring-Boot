@@ -15,9 +15,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.tmt.dto.PageResponse;
 import com.example.tmt.dto.ParticipantRequest;
 import com.example.tmt.dto.ParticipantResponse;
 import com.example.tmt.model.Client;
@@ -40,11 +44,12 @@ class ParticipantServiceTest {
 
 	@Test
 	void getParticipants_returnsAll() {
-		when(participantRepository.findAll()).thenReturn(List.of(buildParticipant(1L, "a@test.com"), buildParticipant(2L, "b@test.com")));
+		when(participantRepository.findAll(any(Pageable.class)))
+			.thenReturn(new PageImpl<>(List.of(buildParticipant(1L, "a@test.com"), buildParticipant(2L, "b@test.com"))));
 
-		List<ParticipantResponse> result = participantService.getParticipants();
+		PageResponse<ParticipantResponse> result = participantService.getParticipants(PageRequest.of(0, 10));
 
-		assertThat(result).hasSize(2);
+		assertThat(result.content()).hasSize(2);
 	}
 
 	// ---- getParticipant ----

@@ -14,11 +14,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.tmt.dto.ConventionRequest;
 import com.example.tmt.dto.ConventionResponse;
+import com.example.tmt.dto.PageResponse;
 import com.example.tmt.model.Client;
 import com.example.tmt.model.Convention;
 import com.example.tmt.model.Formation;
@@ -40,11 +44,12 @@ class ConventionServiceTest {
 
 	@Test
 	void getConventions_returnsAll() {
-		when(conventionRepository.findAll()).thenReturn(List.of(buildConvention(1L), buildConvention(2L)));
+		when(conventionRepository.findAll(any(Pageable.class)))
+			.thenReturn(new PageImpl<>(List.of(buildConvention(1L), buildConvention(2L))));
 
-		List<ConventionResponse> result = conventionService.getConventions();
+		PageResponse<ConventionResponse> result = conventionService.getConventions(PageRequest.of(0, 10));
 
-		assertThat(result).hasSize(2);
+		assertThat(result.content()).hasSize(2);
 	}
 
 	// ---- getConvention ----

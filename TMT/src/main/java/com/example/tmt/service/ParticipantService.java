@@ -4,11 +4,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.tmt.dto.PageResponse;
 import com.example.tmt.dto.ParticipantRequest;
 import com.example.tmt.dto.ParticipantResponse;
 import com.example.tmt.model.Convention;
@@ -25,8 +27,8 @@ public class ParticipantService {
 	private final ConventionRepository conventionRepository;
 	
 	@Transactional(readOnly=true)
-	public List<ParticipantResponse> getParticipants(){
-		return participantrepository.findAll().stream().map(ParticipantResponse::from).toList();
+	public PageResponse<ParticipantResponse> getParticipants(Pageable pageable){
+		return PageResponse.from(participantrepository.findAll(pageable).map(ParticipantResponse::from));
 		}
 	
 	@Transactional(readOnly=true)

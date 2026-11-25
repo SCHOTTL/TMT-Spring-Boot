@@ -1,13 +1,13 @@
 package com.example.tmt.service;
 
-import java.util.List;
-
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.tmt.dto.FormateurRequest;
 import com.example.tmt.dto.FormateurResponse;
+import com.example.tmt.dto.PageResponse;
 import com.example.tmt.model.Formateur;
 import com.example.tmt.repository.FormateurRepository;
 
@@ -19,12 +19,16 @@ import lombok.RequiredArgsConstructor;
 public class FormateurService {
 	private final FormateurRepository formateurrepository;
 	
-	public List<FormateurResponse> getFormateurs(){
-		return formateurrepository.findAll().stream().map(FormateurResponse::from).toList();
+	@Transactional(readOnly=true)
+	public PageResponse<FormateurResponse> getFormateurs(Pageable pageable){
+		return PageResponse.from(formateurrepository.findAll(pageable).map(FormateurResponse::from));
 		}
+	
+	@Transactional(readOnly=true)
 	public FormateurResponse getFormateur( Long id) {
 		return FormateurResponse.from(findFormateurOrThrow(id));
 	}
+	
 	
 	private Formateur findFormateurOrThrow(Long id) {
 		return formateurrepository.findById(id)

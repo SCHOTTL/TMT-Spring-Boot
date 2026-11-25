@@ -14,11 +14,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.tmt.dto.ClientRequest;
 import com.example.tmt.dto.ClientResponse;
+import com.example.tmt.dto.PageResponse;
 import com.example.tmt.model.Client;
 import com.example.tmt.repository.ClientRepository;
 
@@ -34,11 +38,12 @@ class ClientServiceTest {
 
 	@Test
 	void getClients_returnsAllClients() {
-		when(clientRepository.findAll()).thenReturn(List.of(buildClient(1L, "ACME"), buildClient(2L, "BETA")));
+		when(clientRepository.findAll(any(Pageable.class)))
+			.thenReturn(new PageImpl<>(List.of(buildClient(1L, "ACME"), buildClient(2L, "BETA"))));
 
-		List<ClientResponse> result = clientService.getClients();
+		PageResponse<ClientResponse> result = clientService.getClients(PageRequest.of(0, 10));
 
-		assertThat(result).hasSize(2);
+		assertThat(result.content()).hasSize(2);
 	}
 
 	// ---- getClient ----

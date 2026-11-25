@@ -1,7 +1,8 @@
 package com.example.tmt.controller;
 
-import java.util.List;
-
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.tmt.dto.FormateurRequest;
 import com.example.tmt.dto.FormateurResponse;
+import com.example.tmt.dto.PageResponse;
 import com.example.tmt.service.FormateurService;
 
 import jakarta.validation.Valid;
@@ -27,8 +29,8 @@ public class FormateurController {
 	private final FormateurService formateurservice;
 	
 	@GetMapping
-	public ResponseEntity<List<FormateurResponse>> getFormateurs(){
-		return ResponseEntity.ok(formateurservice.getFormateurs());
+	public ResponseEntity<PageResponse<FormateurResponse>> getFormateurs(@ParameterObject @PageableDefault(size = 5, sort = "id") Pageable pageable){
+		return ResponseEntity.ok(formateurservice.getFormateurs(pageable));
 	}
 	
 	@GetMapping("/{id}")
