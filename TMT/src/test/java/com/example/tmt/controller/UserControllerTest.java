@@ -1,5 +1,6 @@
 package com.example.tmt.controller;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -13,6 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -21,6 +24,7 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.example.tmt.config.SecurityConfig;
+import com.example.tmt.dto.PageResponse;
 import com.example.tmt.dto.UserResponse;
 import com.example.tmt.model.Role;
 import com.example.tmt.service.UserService;
@@ -65,8 +69,9 @@ class UserControllerTest {
 
 	@Test
 	void getUsers_returns200_whenAuthenticatedAsSuperAdmin() throws Exception {
-		when(userService.getUsers()).thenReturn(List.of(
-			new UserResponse(1L, "admin@test.com", Role.SUPER_ADMIN, null, null)));
+		when(userService.getUsers(any(Pageable.class)))
+			.thenReturn(PageResponse.from(new PageImpl<>(List.of(
+				new UserResponse(1L, "admin@test.com", Role.SUPER_ADMIN, null, null)))));
 
 		mockMvc.perform(get("/api/users")
 				.with(jwt().authorities(new SimpleGrantedAuthority("ROLE_SUPER_ADMIN"))))
