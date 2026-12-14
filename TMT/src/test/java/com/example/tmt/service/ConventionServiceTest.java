@@ -108,6 +108,23 @@ class ConventionServiceTest {
 	    // Et rien n'a été sauvegardé
 	    verify(conventionRepository, never()).save(any());	
 	    }
+	
+	@Test
+	void createConvention_throws400_whenFormationNotFound() {
+		 // GIVEN : le client existe, la formation 99 n'existe pas
+	    ConventionRequest request = new ConventionRequest(1L, 99L, "Weekly", 10, 5);
+	    when(clientRepository.findById(1L)).thenReturn(Optional.of(new Client()));
+	    when(formationRepository.findById(99L)).thenReturn(Optional.empty());
+
+	    // WHEN + THEN : c'est bien la formation qui est en cause
+	    assertThatThrownBy(() -> conventionService.createConvention(request))
+	        .isInstanceOf(ResponseStatusException.class)
+	        .hasMessageContaining("Formation introuvable")
+	        .satisfies(e -> assertThat(((ResponseStatusException) e).getStatusCode())
+	            .isEqualTo(HttpStatus.BAD_REQUEST));
+
+	    verify(conventionRepository, never()).save(any());
+	}
 
 	// ---- updateConvention ----
 
