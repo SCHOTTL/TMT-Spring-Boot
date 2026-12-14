@@ -3,8 +3,10 @@ package com.example.tmt.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
 import java.util.Optional;
@@ -91,6 +93,21 @@ class ConventionServiceTest {
 		assertThat(response.rythm()).isEqualTo("Weekly");
 		verify(conventionRepository).save(any(Convention.class));
 	}
+	
+	@Test
+	void createConvention_throws400_whenClientNotFound() {
+		ConventionRequest request = new ConventionRequest(99L, 1L, "Weekly", 10, 5);
+	    when(clientRepository.findById(99L)).thenReturn(Optional.empty());
+
+	    // WHEN + THEN : l'appel doit lever une exception 400
+	    assertThatThrownBy(() -> conventionService.createConvention(request))
+	        .isInstanceOf(ResponseStatusException.class)
+	        .satisfies(e -> assertThat(((ResponseStatusException) e).getStatusCode())
+	            .isEqualTo(HttpStatus.BAD_REQUEST));
+
+	    // Et rien n'a été sauvegardé
+	    verify(conventionRepository, never()).save(any());	
+	    }
 
 	// ---- updateConvention ----
 
